@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: Apache-2.0
+// AOSPA kernel header compatibility, backed by the verified A17 UAPI snapshot.
+package {
+    default_applicable_licenses: ["porsche_sm8350_kernel_uapi_license"],
+}
+
+license {
+    name: "porsche_sm8350_kernel_uapi_license",
+    license_kinds: ["SPDX-license-identifier-GPL-2.0"],
+    license_text: ["COPYING"],
+}
+
+cc_library_headers {
+    name: "audio_kernel_headers",
+    vendor_available: true,
+    recovery_available: true,
+    header_libs: ["//device/oneplus/sm8350-common:generated_kernel_headers"],
+    export_header_lib_headers: ["//device/oneplus/sm8350-common:generated_kernel_headers"],
+}
+
+cc_library_headers {
+    name: "qti_audio_kernel_uapi",
+    vendor_available: true,
+    recovery_available: true,
+    header_libs: ["//device/oneplus/sm8350-common:generated_kernel_headers"],
+    export_header_lib_headers: ["//device/oneplus/sm8350-common:generated_kernel_headers"],
+}
+
+cc_library_headers {
+    name: "qti_display_kernel_headers",
+    vendor_available: true,
+    recovery_available: true,
+    header_libs: ["//device/oneplus/sm8350-common:generated_kernel_headers"],
+    export_header_lib_headers: ["//device/oneplus/sm8350-common:generated_kernel_headers"],
+}
+
+cc_library_headers {
+    name: "qti_ipa_kernel_headers",
+    vendor_available: true,
+    recovery_available: true,
+    header_libs: ["//device/oneplus/sm8350-common:generated_kernel_headers"],
+    export_header_lib_headers: ["//device/oneplus/sm8350-common:generated_kernel_headers"],
+}
+
+cc_library_headers {
+    name: "qti_kernel_headers",
+    vendor_available: true,
+    recovery_available: true,
+    header_libs: ["//device/oneplus/sm8350-common:generated_kernel_headers"],
+    export_header_lib_headers: ["//device/oneplus/sm8350-common:generated_kernel_headers"],
+}
+
+cc_library_headers {
+    name: "smmu_proxy_uapi_header",
+    vendor_available: true,
+    recovery_available: true,
+    header_libs: ["//device/oneplus/sm8350-common:generated_kernel_headers"],
+    export_header_lib_headers: ["//device/oneplus/sm8350-common:generated_kernel_headers"],
+}
