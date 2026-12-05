@@ -7495,7 +7495,8 @@ static int ufshcd_scsi_add_wlus(struct ufs_hba *hba)
 remove_sdev_ufs_device:
 	scsi_remove_device(hba->sdev_ufs_device);
 out:
-	trace_android_vh_ufs_gen_proc_devinfo(hba);
+	if (IS_ENABLED(CONFIG_OPLUS_FEATURE_UFS_DRIVER))
+		trace_android_vh_ufs_gen_proc_devinfo(hba);
 	return ret;
 }
 
