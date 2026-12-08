@@ -2003,12 +2003,10 @@ static void handle_notification(struct battery_chg_dev *bcdev, void *data,
 		bcdev->usb_online = false;
 		break;
 	case BC_PD_SVOOC:
-		if ((g_oplus_chip && g_oplus_chip->wireless_support == false)
-			|| oplus_get_wired_chg_present() == true) {
-			printk(KERN_ERR "!!!:%s, should set pd_svooc\n", __func__);
-			oplus_usb_set_none_role();
-			bcdev->pd_svooc = true;
-		}
+		printk(KERN_ERR "!!!:%s, should set pd_svooc\n", __func__);
+		bcdev->pd_svooc = true;
+		if (g_oplus_chip)
+			g_oplus_chip->pd_svooc = true;
 		printk(KERN_ERR "!!!:%s, pd_svooc[%d]\n", __func__, bcdev->pd_svooc);
 		break;
 	case BC_VOOC_STATUS_GET:
