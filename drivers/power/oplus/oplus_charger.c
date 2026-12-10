@@ -789,7 +789,12 @@ int oplus_battery_get_property(struct power_supply *psy,
 				val->intval = pre_batt_status;
 			} else {
 				if (!chip->authenticate) {
-					val->intval = POWER_SUPPLY_STATUS_NOT_CHARGING;
+					if (chip->charger_exist ||
+					    oplus_wpc_get_online_status() ||
+					    oplus_chg_is_wls_present())
+						val->intval = POWER_SUPPLY_STATUS_NOT_CHARGING;
+					else
+						val->intval = POWER_SUPPLY_STATUS_DISCHARGING;
 				} else {
 					val->intval = chip->prop_status;
 				}
@@ -7246,7 +7251,7 @@ static void oplus_chg_variables_init(struct oplus_chg_chip *chip)
 	chip->real_charger_type = POWER_SUPPLY_TYPE_UNKNOWN;
 	chip->charger_volt = 0;
 	chip->vchg_status = CHARGER_STATUS__GOOD;
-	chip->prop_status = POWER_SUPPLY_STATUS_NOT_CHARGING;
+	chip->prop_status = POWER_SUPPLY_STATUS_DISCHARGING;
 	chip->sw_full_count = 0;
 	chip->sw_full = false;
 	chip->hw_full_by_sw = false;
@@ -8786,7 +8791,7 @@ static void oplus_chg_update_ui_soc(struct oplus_chg_chip *chip)
 	static int full_cnt = 0;
 	static bool allow_uisoc_down = false;
 	static bool pre_vbatt_too_low = false;
-	static int pre_prop_status = POWER_SUPPLY_STATUS_NOT_CHARGING;
+	static int pre_prop_status = POWER_SUPPLY_STATUS_DISCHARGING;
 	int soc_down_limit = 0;
 	int soc_up_limit = 0;
 	unsigned long sleep_tm = 0;
@@ -8992,7 +8997,14 @@ static void oplus_chg_update_ui_soc(struct oplus_chg_chip *chip)
 	} else {
 		cnt = 0;
 		full_cnt = 0;
-		chip->prop_status = POWER_SUPPLY_STATUS_NOT_CHARGING;
+#ifndef WPC_NEW_INTERFACE
+		if (!chip->charger_exist && !oplus_wpc_get_wireless_charge_start())
+#else
+		if (!chip->charger_exist && !oplus_wpc_get_status())
+#endif
+			chip->prop_status = POWER_SUPPLY_STATUS_DISCHARGING;
+		else
+			chip->prop_status = POWER_SUPPLY_STATUS_NOT_CHARGING;
 		soc_up_count = 0;
 		allow_uisoc_down = false;
 		if (chip->smooth_soc <= chip->ui_soc || vbatt_too_low) {

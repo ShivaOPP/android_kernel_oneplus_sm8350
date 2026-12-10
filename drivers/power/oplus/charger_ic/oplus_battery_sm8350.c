@@ -2861,7 +2861,10 @@ static int battery_psy_get_prop(struct power_supply *psy,
 			if (oplus_chg_show_vooc_logo_ornot() == 1) {
 				pval->intval = chip->prop_status;
 			} else if (!chip->authenticate) {
-				pval->intval = POWER_SUPPLY_STATUS_NOT_CHARGING;
+				if (chip->charger_exist || oplus_wpc_get_online_status())
+					pval->intval = POWER_SUPPLY_STATUS_NOT_CHARGING;
+				else
+					pval->intval = POWER_SUPPLY_STATUS_DISCHARGING;
 			} else {
 				pval->intval = chip->prop_status;
 			}
