@@ -1571,6 +1571,8 @@ static int init_parse_dts(struct device *dev, struct touchpanel_data *ts)
 	ts->temperature_detect_support = of_property_read_bool(np, "temperature_detect_support");
 	ts->auto_test_need_cal_support = of_property_read_bool(np, "auto_test_need_cal_support");
 	ts->snr_read_support = of_property_read_bool(np, "snr_read_support");
+	ts->sportify_aod_gesture_support = of_property_read_bool(np,
+						 "sportify_aod_gesture_support");
 
 
 	rc = of_property_read_u32(np, "vdd_2v8_volt", &ts->hw_res.vdd_volt);

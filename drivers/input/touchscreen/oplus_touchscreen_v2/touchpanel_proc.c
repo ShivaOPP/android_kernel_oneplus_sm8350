@@ -329,6 +329,14 @@ static ssize_t proc_gesture_control_indep_write(struct file *file, const char __
 	if (ts->ts_ops->set_gesture_state) {
 		ts->ts_ops->set_gesture_state(ts->chip_data, value);
 	}
+
+	if (ts->sportify_aod_gesture_support &&
+		ts->is_suspended &&
+		!!ts->gesture_enable) {
+		TPD_INFO("%s:[SPORITFY AOD enable]set %d gesture\n", __func__, value);
+		ts->ts_ops->mode_switch(ts->chip_data, MODE_GESTURE, true);
+	}
+
 	mutex_unlock(&ts->mutex);
 
 	return count;

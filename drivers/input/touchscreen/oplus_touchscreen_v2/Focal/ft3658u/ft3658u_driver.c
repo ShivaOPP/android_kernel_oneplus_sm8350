@@ -1483,8 +1483,35 @@ static void fts3658u_main_register_read(struct seq_file *s, void *chip_data)
 static int fts_enable_black_gesture(struct chip_data_ft3658u *ts_data,
                                     bool enable)
 {
+#define SET_FTS_GESTURE(state, state_flag, config, config_flag)\
+	if (CHK_BIT(state, (1 << state_flag))) {\
+		SET_BIT(config, (1 << config_flag));\
+	} else {\
+		CLR_BIT(config, (1 << config_flag));\
+	}
+	int i = 0;
+	int ret = 0;
+	int config1 = 0x50;
+	int state = ts_data->gesture_state;
+
+	SET_FTS_GESTURE(state, DOU_TAP, config1, 4);
+	SET_FTS_GESTURE(state, SINGLE_TAP, config1, 7);
 	TPD_INFO("MODE_GESTURE, write 0xD0=%d", enable);
-	return touch_i2c_write_byte(ts_data->client, FTS_REG_GESTURE_EN, enable);
+	TPD_INFO("MODE_GESTURE, write 0xD1=0x%x", config1);
+
+	if (enable && ts_data->black_gesture_indep) {
+		for (i = 0; i < 5; i++) {
+			ret = touch_i2c_write_byte(ts_data->client, FTS_REG_GESTURE_CONFIG1, config1);
+			ret = touch_i2c_write_byte(ts_data->client, FTS_REG_GESTURE_EN, enable);
+			msleep(1);
+			ret = touch_i2c_read_byte(ts_data->client, FTS_REG_GESTURE_EN);
+			if (1 == ret)
+				break;
+		}
+	} else {
+		ret = touch_i2c_write_byte(ts_data->client, FTS_REG_GESTURE_EN, enable);
+	}
+	return ret;
 }
 
 static int fts_enable_edge_limit(struct chip_data_ft3658u *ts_data, int enable)
@@ -2301,6 +2328,12 @@ static int fts3658u_sensitive_lv_set(void *chip_data, int level)
 	return touch_i2c_write_byte(ts_data->client, FTS_REG_SENSITIVE_LEVEL, level);
 }
 
+static void fts3658u_set_gesture_state(void *chip_data, int state)
+{
+	struct chip_data_ft3658u *ts_data = (struct chip_data_ft3658u *)chip_data;
+	ts_data->gesture_state = state;
+}
+
 static int fts3658u_set_high_frame_rate(void *chip_data, int level, int time)
 {
 	int ret = 0;
@@ -2368,6 +2401,7 @@ static struct oplus_touchpanel_operations fts_ops = {
 	.sensitive_lv_set           = fts3658u_sensitive_lv_set,
 	.tp_refresh_switch		= fts3658u_refresh_switch,
 	.set_high_frame_rate		= fts3658u_set_high_frame_rate,
+	.set_gesture_state          = fts3658u_set_gesture_state,
 };
 
 static struct focal_auto_test_operations ft3658u_test_ops = {
@@ -2495,6 +2529,8 @@ static int fts3658u_tp_probe(struct i2c_client * client,
 	if (ret < 0) {
 		goto err_register_driver;
 	}
+
+	ts_data->black_gesture_indep = ts->black_gesture_indep_support;
 
 	/*step6:create ftxxxx-debug related proc files*/
 	fts_create_apk_debug_channel(ts_data);

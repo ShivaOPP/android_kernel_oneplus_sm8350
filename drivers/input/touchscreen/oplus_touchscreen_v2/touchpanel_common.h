@@ -937,6 +937,7 @@ struct touchpanel_data {
 	struct work_struct     tp_refresh_work;            /*using for tp_refresh resume*/
 	struct workqueue_struct *tp_refresh_wq;            /*using for tp_refresh wq*/
 	bool enable_point_auto_change;
+	bool sportify_aod_gesture_support;
 	struct miscdevice misc_device;
 	bool misc_opened;
 	struct message_list *msg_list;
